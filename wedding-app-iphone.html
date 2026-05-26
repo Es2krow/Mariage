@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mariage">
+<meta name="theme-color" content="#c9a96e">
+
+<title>Mon Mariage 💍</title>
+
+
+
+<style>
+/* ═══════════════════════════════════════════════════
+   RESET & TOKENS
+═══════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --gold: #c9a96e;
+  --gold-dark: #a07840;
+  --gold-light: #f0e4c8;
+  --gold-pale: #fdf5e6;
+  --rose: #d4808a;
+  --rose-pale: #fdf0f2;
+  --sage: #8b9e7a;
+  --sage-pale: #f0f5ec;
+  --deep: #2c1f14;
+  --text: #3d2b1f;
+  --muted: #9a8070;
+  --border: #ede0cc;
+  --bg: #fdf8f3;
+  --card: #ffffff;
+  --surface: #faf5ee;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+
+  --shadow-sm: 0 1px 6px rgba(44,31,20,.07);
+  --shadow-md: 0 4px 16px rgba(44,31,20,.10);
+  --shadow-lg: 0 8px 32px rgba(44,31,20,.14);
+
+  --tab-h: 68px;
+  --header-h: 56px;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.serif { font-family: Georgia, 'Times New Roman', serif; }
+
+
+/* ═══════════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════════ */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bot);
+}
+
+/* ═══════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════ */
+#top-header {
+  flex-shrink: 0;
+  height: var(--header-h);
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: relative;
+  z-index: 10;
+}
+.header-logo {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--deep);
+  letter-spacing: .02em;
+}
+.header-logo em { color: var(--gold); font-style: italic; }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.icon-btn:active { background: var(--border); }
+
+/* ═══════════════════════════════════════════════════
+   PAGES (scroll container)
+═══════════════════════════════════════════════════ */
+#pages {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+.page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 20px 16px;
+  display: none;
+  padding-bottom: calc(var(--tab-h) + 16px);
+  animation: fadeIn .2s ease;
+}
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+
+/* ═══════════════════════════════════════════════════
+   BOTTOM TAB BAR
+═══════════════════════════════════════════════════ */
+#tab-bar {
+  flex-shrink: 0;
+  height: var(--tab-h);
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  z-index: 10;
+}
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 6px 2px;
+  color: var(--muted);
+  transition: color .15s;
+  position: relative;
+}
+.tab-item.active { color: var(--gold-dark); }
+.tab-icon { font-size: 22px; line-height: 1; }
+.tab-label { font-size: 10px; font-weight: 500; letter-spacing: .02em; }
+.tab-item.active .tab-icon { transform: scale(1.08); transition: transform .15s; }
+.tab-dot {
+  position: absolute;
+  top: 5px; right: 20px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--rose);
+  border: 1.5px solid var(--card);
+  display: none;
+}
+.tab-dot.show { display: block; }
+
+/* ═══════════════════════════════════════════════════
+   SECTION TITLES
+═══════════════════════════════════════════════════ */
+.page-head {
+  margin-bottom: 20px;
+}
+.page-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--deep);
+  line-height: 1.1;
+}
+.page-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* ═══════════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════════ */
+.card {
+  background: var(--card);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.card-body { padding: 16px; }
+.card-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--deep);
+  margin-bottom: 12px;
+}
+
+/* ═══════════════════════════════════════════════════
+   STAT STRIP
+═══════════════════════════════════════════════════ */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.stat-val {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 30px;
+  font-weight: 300;
+  color: var(--deep);
+  line-height: 1;
+}
+.stat-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: .04em; }
+
+/* ═══════════════════════════════════════════════════
+   COUNTDOWN HERO
+═══════════════════════════════════════════════════ */
+.countdown-hero {
+  background: var(--deep);
+  border-radius: var(--r-xl);
+  padding: 24px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: var(--shadow-lg);
+}
+.cd-item { text-align: center; }
+.cd-num {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 42px;
+  font-weight: 300;
+  color: var(--gold-light);
+  line-height: 1;
+  display: block;
+}
+.cd-lbl { font-size: 10px; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; }
+.cd-sep { color: var(--gold); font-size: 24px; opacity: .4; align-self: flex-end; padding-bottom: 14px; }
+
+/* ═══════════════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════════════ */
+.prog-wrap { background: #f0e8d8; border-radius: 4px; height: 6px; overflow: hidden; margin: 6px 0; }
+.prog-fill { height: 100%; border-radius: 4px; background: var(--gold); transition: width .4s ease; }
+.prog-fill.danger { background: var(--rose); }
+
+/* ═══════════════════════════════════════════════════
+   FORM ELEMENTS
+═══════════════════════════════════════════════════ */
+.form-group { margin-bottom: 14px; }
+.lbl {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+input[type=text], input[type=date], input[type=time],
+input[type=number], input[type=email], input[type=tel],
+input[type=url], textarea, select {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--gold);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(201,169,110,.18);
+}
+textarea { resize: none; min-height: 80px; line-height: 1.5; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+/* ═══════════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 13px 20px;
+  border-radius: var(--r-md);
+  border: none;
+  font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s;
+  width: 100%;
+}
+.btn:active { opacity: .82; transform: scale(.98); }
+.btn-gold { background: var(--gold); color: #fff; }
+.btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+.btn-rose { background: var(--rose); color: #fff; }
+.btn-ghost { background: var(--surface); color: var(--text); }
+.btn-sm { padding: 8px 14px; font-size: 13px; border-radius: var(--r-sm); width: auto; }
+.btn-row { display: flex; gap: 10px; margin-top: 16px; }
+
+/* ═══════════════════════════════════════════════════
+   LIST ROWS (native iOS feel)
+═══════════════════════════════════════════════════ */
+.list-group {
+  background: var(--card);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  transition: background .12s;
+  position: relative;
+}
+.list-row:first-child { border-top: none; }
+.list-row:active { background: var(--surface); }
+.list-icon { font-size: 22px; flex-shrink: 0; width: 32px; text-align: center; }
+.list-main { flex: 1; min-width: 0; }
+.list-title { font-size: 15px; font-weight: 500; color: var(--text); }
+.list-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.list-chevron { color: var(--border); font-size: 12px; flex-shrink: 0; }
+.list-action { flex-shrink: 0; display: flex; gap: 6px; }
+
+/* ═══════════════════════════════════════════════════
+   BADGES
+═══════════════════════════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+.badge-gold { background: var(--gold-light); color: var(--gold-dark); }
+.badge-green { background: #d4eacc; color: #3a6a1a; }
+.badge-rose { background: #fad4d8; color: #8a2030; }
+.badge-blue { background: #d4e4f0; color: #1a4070; }
+.badge-gray { background: #ece8e0; color: var(--muted); }
+
+/* ═══════════════════════════════════════════════════
+   BOTTOM SHEET MODAL
+═══════════════════════════════════════════════════ */
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(44,31,20,.45);
+  z-index: 100;
+  display: none;
+  align-items: flex-end;
+  animation: fadeOverlay .2s ease;
+}
+.sheet-overlay.open { display: flex; }
+@keyframes fadeOverlay { from { opacity:0 } to { opacity:1 } }
+
+.sheet {
+  width: 100%;
+  background: var(--card);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  padding: 0 20px calc(var(--safe-bot) + 20px);
+  max-height: 90vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  animation: slideUp .28s cubic-bezier(.32,1,.56,1);
+}
+@keyframes slideUp { from { transform:translateY(100%) } to { transform:none } }
+
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 12px auto 20px;
+}
+.sheet-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--deep);
+  margin-bottom: 20px;
+}
+
+/* ═══════════════════════════════════════════════════
+   CHECKLIST ROWS
+═══════════════════════════════════════════════════ */
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  transition: background .12s;
+}
+.check-row:first-child { border-top: none; }
+.check-circle {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all .15s;
+  margin-top: 1px;
+}
+.check-circle.done { background: var(--gold); border-color: var(--gold); }
+.check-circle.done::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 700; }
+.check-body { flex: 1; }
+.check-text { font-size: 14px; color: var(--text); line-height: 1.4; }
+.check-text.done { text-decoration: line-through; color: var(--muted); }
+.check-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+/* ═══════════════════════════════════════════════════
+   VENDOR CARD
+═══════════════════════════════════════════════════ */
+.vendor-card {
+  background: var(--card);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.vendor-head {
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.vendor-icon-wrap {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  background: var(--gold-pale);
+  flex-shrink: 0;
+}
+.vendor-info { flex: 1; min-width: 0; }
+.vendor-name { font-size: 16px; font-weight: 600; color: var(--deep); }
+.vendor-type { font-size: 12px; color: var(--gold-dark); margin-top: 2px; font-weight: 500; }
+.vendor-body { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.vendor-detail { font-size: 12px; color: var(--muted); }
+
+/* ═══════════════════════════════════════════════════
+   GUEST LIST
+═══════════════════════════════════════════════════ */
+.guest-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+.guest-row:first-child { border-top: none; }
+.guest-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--gold-pale);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  color: var(--gold-dark);
+}
+.guest-info { flex: 1; min-width: 0; }
+.guest-name { font-size: 15px; font-weight: 500; }
+.guest-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.guest-rsvp { font-size: 11px; }
+
+/* ═══════════════════════════════════════════════════
+   TABLE PLAN
+═══════════════════════════════════════════════════ */
+.table-card-plan {
+  background: var(--card);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.table-head-plan {
+  padding: 14px 16px;
+  background: var(--gold-pale);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.table-name-plan {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--deep);
+}
+.table-cap { font-size: 12px; color: var(--muted); }
+.seat-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px; }
+.seat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 12px;
+  display: flex; align-items: center; gap: 5px;
+}
+.seat-chip.empty { border-style: dashed; color: var(--muted); }
+.seat-remove { color: var(--rose); cursor: pointer; font-size: 10px; }
+
+/* ═══════════════════════════════════════════════════
+   BUDGET
+═══════════════════════════════════════════════════ */
+.budget-big {
+  background: var(--deep);
+  border-radius: var(--r-xl);
+  padding: 20px;
+  margin-bottom: 16px;
+  color: var(--gold-light);
+  box-shadow: var(--shadow-lg);
+}
+.budget-label { font-size: 11px; opacity: .7; letter-spacing: .12em; text-transform: uppercase; }
+.budget-amount {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 1.1;
+  margin: 4px 0;
+}
+.budget-sub { font-size: 12px; opacity: .6; margin-top: 8px; }
+.budget-row-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+.budget-row-item:first-child { border-top: none; }
+.budget-cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.budget-item-name { flex: 1; font-size: 14px; font-weight: 500; }
+.budget-item-amt { font-size: 14px; font-weight: 600; color: var(--deep); }
+.budget-item-paid { font-size: 11px; }
+
+/* ═══════════════════════════════════════════════════
+   PLANNING TIMELINE
+═══════════════════════════════════════════════════ */
+.timeline-wrap { position: relative; padding-left: 32px; }
+.timeline-line {
+  position: absolute;
+  left: 11px; top: 8px; bottom: 0;
+  width: 1px;
+  background: var(--gold-light);
+}
+.timeline-item { position: relative; margin-bottom: 20px; }
+.timeline-dot {
+  position: absolute;
+  left: -25px; top: 4px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+.tl-time { font-size: 12px; font-weight: 600; color: var(--gold-dark); letter-spacing: .06em; }
+.tl-event { font-size: 15px; font-weight: 500; color: var(--deep); margin-top: 2px; }
+.tl-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ═══════════════════════════════════════════════════
+   NOTES
+═══════════════════════════════════════════════════ */
+.note-card {
+  background: var(--card);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.note-top {
+  padding: 12px 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.note-title-input {
+  border: none;
+  background: transparent;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--deep);
+  width: 100%;
+  outline: none;
+  padding: 0;
+}
+.note-body-input {
+  border: none;
+  background: transparent;
+  font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  width: 100%;
+  padding: 0 14px 12px;
+  outline: none;
+  min-height: 60px;
+  line-height: 1.5;
+  resize: none;
+}
+.note-date { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+/* ═══════════════════════════════════════════════════
+   FAB (floating action button)
+═══════════════════════════════════════════════════ */
+.fab {
+  position: fixed;
+  bottom: calc(var(--tab-h) + var(--safe-bot) + 16px);
+  right: 20px;
+  width: 54px; height: 54px;
+  border-radius: 27px;
+  background: var(--gold);
+  border: none;
+  color: #fff;
+  font-size: 26px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(201,169,110,.45);
+  cursor: pointer;
+  z-index: 50;
+  transition: transform .15s, box-shadow .15s;
+}
+.fab:active { transform: scale(.92); box-shadow: 0 2px 10px rgba(201,169,110,.3); }
+
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+#toast {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--header-h) + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-12px);
+  background: var(--deep);
+  color: var(--gold-light);
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: all .25s;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════════════════
+   EMPTY STATES
+═══════════════════════════════════════════════════ */
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+.empty-icon { font-size: 48px; margin-bottom: 10px; }
+.empty-text { font-size: 15px; }
+.empty-sub { font-size: 13px; margin-top: 4px; }
+
+/* ═══════════════════════════════════════════════════
+   SWITCH
+═══════════════════════════════════════════════════ */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.switch {
+  -webkit-appearance: none;
+  width: 48px; height: 28px;
+  border-radius: 14px;
+  background: #ddd;
+  cursor: pointer;
+  transition: background .2s;
+  position: relative;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+  transition: transform .2s;
+}
+.switch:checked { background: var(--gold); }
+.switch:checked::after { transform: translateX(20px); }
+
+/* ═══════════════════════════════════════════════════
+   SEGMENTED
+═══════════════════════════════════════════════════ */
+.seg {
+  display: flex;
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 3px;
+  gap: 3px;
+  margin-bottom: 16px;
+}
+.seg-btn {
+  flex: 1;
+  padding: 8px 6px;
+  border: none;
+  border-radius: 8px;
+  font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  background: transparent;
+  color: var(--muted);
+  transition: all .15s;
+}
+.seg-btn.active {
+  background: var(--card);
+  color: var(--deep);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════════════
+   SWIPE DELETE
+═══════════════════════════════════════════════════ */
+.swipe-wrap { position: relative; overflow: hidden; }
+.swipe-del {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 72px;
+  background: var(--rose);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-size: 20px;
+  transform: translateX(72px);
+  transition: transform .2s;
+  cursor: pointer;
+}
+.swipe-wrap.swiped .swipe-del { transform: none; }
+.swipe-wrap.swiped .list-row { transform: translateX(-72px); transition: transform .2s; }
+
+/* Separator label */
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 16px 4px 8px;
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header id="top-header">
+    <div class="header-logo serif" id="header-title">Mon <em>Mariage</em></div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="exportData()" title="Exporter">📤</button>
+      <button class="icon-btn" onclick="document.getElementById('import-input').click()" title="Importer">📥</button>
+    </div>
+    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)">
+  </header>
+
+  <!-- PAGES -->
+  <div id="pages">
+
+    <!-- ══════════ ACCUEIL ══════════ -->
+    <div class="page active" id="page-home">
+      <div id="cd-hero" class="countdown-hero">
+        <div class="cd-item"><span class="cd-num" id="cd-j">—</span><span class="cd-lbl">Jours</span></div>
+        <span class="cd-sep">·</span>
+        <div class="cd-item"><span class="cd-num" id="cd-h">—</span><span class="cd-lbl">Heures</span></div>
+        <span class="cd-sep">·</span>
+        <div class="cd-item"><span class="cd-num" id="cd-m">—</span><span class="cd-lbl">Min</span></div>
+        <span class="cd-sep">·</span>
+        <div class="cd-item"><span class="cd-num" id="cd-s">—</span><span class="cd-lbl">Sec</span></div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-box"><div class="stat-val" id="st-invites">0</div><div class="stat-lbl">Invités confirmés</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-tasks">0%</div><div class="stat-lbl">Tâches faites</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-budget">0€</div><div class="stat-lbl">Dépensé</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-vendors">0</div><div class="stat-lbl">Prestataires OK</div></div>
+      </div>
+
+      <!-- Infos mariage -->
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title">⚙️ Mon mariage</div>
+          <div class="form-group"><label class="lbl">Noms des mariés</label><input type="text" id="cfg-names" placeholder="Sophie & Thomas" oninput="saveConfig()"></div>
+          <div class="g2">
+            <div class="form-group"><label class="lbl">Date</label><input type="date" id="cfg-date" oninput="saveConfig()"></div>
+            <div class="form-group"><label class="lbl">Heure</label><input type="time" id="cfg-time" value="11:00" oninput="saveConfig()"></div>
+          </div>
+          <div class="form-group"><label class="lbl">Lieu de réception</label><input type="text" id="cfg-lieu" placeholder="Domaine, château…" oninput="saveConfig()"></div>
+          <div class="form-group"><label class="lbl">Budget total (€)</label><input type="number" id="cfg-budget" placeholder="20000" oninput="saveConfig()"></div>
+        </div>
+      </div>
+
+      <!-- Avancement -->
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title">📊 Avancement</div>
+          <div id="progress-items"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ CHECKLIST ══════════ -->
+    <div class="page" id="page-check">
+      <div class="page-head">
+        <div class="page-title">Check-list</div>
+        <div class="page-sub" id="check-sub">0 tâches complétées</div>
+      </div>
+      <div class="seg" id="check-seg">
+        <button class="seg-btn active" onclick="checkFilter('all',this)">Tout</button>
+        <button class="seg-btn" onclick="checkFilter('todo',this)">À faire</button>
+        <button class="seg-btn" onclick="checkFilter('done',this)">Faites</button>
+      </div>
+      <div id="check-list"></div>
+    </div>
+
+    <!-- ══════════ PRESTATAIRES ══════════ -->
+    <div class="page" id="page-vendors">
+      <div class="page-head">
+        <div class="page-title">Prestataires</div>
+        <div class="page-sub">Tous vos contacts clés</div>
+      </div>
+      <div id="vendors-list"></div>
+    </div>
+
+    <!-- ══════════ INVITÉS ══════════ -->
+    <div class="page" id="page-guests">
+      <div class="page-head">
+        <div class="page-title">Invités</div>
+        <div class="page-sub" id="guests-sub">0 invités</div>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-box"><div class="stat-val" id="gst-conf" style="color:var(--sage)">0</div><div class="stat-lbl">Confirmés</div></div>
+        <div class="stat-box"><div class="stat-val" id="gst-pend" style="color:var(--gold)">0</div><div class="stat-lbl">En attente</div></div>
+        <div class="stat-box"><div class="stat-val" id="gst-decl" style="color:var(--rose)">0</div><div class="stat-lbl">Déclinés</div></div>
+        <div class="stat-box"><div class="stat-val" id="gst-enf">0</div><div class="stat-lbl">Enfants</div></div>
+      </div>
+      <div id="guests-list"></div>
+    </div>
+
+    <!-- ══════════ PLAN DE TABLE ══════════ -->
+    <div class="page" id="page-table">
+      <div class="page-head">
+        <div class="page-title">Plan de table</div>
+        <div class="page-sub" id="table-sub">Placez vos invités</div>
+      </div>
+      <div id="table-list"></div>
+    </div>
+
+    <!-- ══════════ BUDGET ══════════ -->
+    <div class="page" id="page-budget">
+      <div class="page-head">
+        <div class="page-title">Budget</div>
+      </div>
+      <div class="budget-big">
+        <div class="budget-label">Total dépensé</div>
+        <div class="budget-amount" id="b-spent">0 €</div>
+        <div class="prog-wrap" style="background:rgba(255,255,255,.15)"><div class="prog-fill" id="b-bar" style="background:var(--gold-light)"></div></div>
+        <div class="budget-sub" id="b-sub">sur 0 € de budget</div>
+      </div>
+      <div id="budget-list"></div>
+    </div>
+
+    <!-- ══════════ PLANNING ══════════ -->
+    <div class="page" id="page-planning">
+      <div class="page-head">
+        <div class="page-title">Planning Jour J</div>
+        <div class="page-sub">Déroulé de votre journée</div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="margin-bottom:14px;width:auto" onclick="loadDefaultPlanning()">🔄 Planning par défaut</button>
+      <div class="section-label">Matin & Cérémonie</div>
+      <div class="timeline-wrap"><div class="timeline-line"></div><div id="tl-matin"></div></div>
+      <div class="section-label">Réception & Soirée</div>
+      <div class="timeline-wrap"><div class="timeline-line"></div><div id="tl-soir"></div></div>
+    </div>
+
+    <!-- ══════════ NOTES ══════════ -->
+    <div class="page" id="page-notes">
+      <div class="page-head">
+        <div class="page-title">Notes & Idées</div>
+      </div>
+      <div id="notes-list"></div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- BOTTOM TAB BAR -->
+  <nav id="tab-bar">
+    <button class="tab-item active" onclick="goTab('home',this)">
+      <span class="tab-icon">🏠</span><span class="tab-label">Accueil</span>
+    </button>
+    <button class="tab-item" onclick="goTab('check',this)">
+      <span class="tab-icon">✅</span><span class="tab-label">Tâches</span>
+      <span class="tab-dot" id="dot-check"></span>
+    </button>
+    <button class="tab-item" onclick="goTab('vendors',this)">
+      <span class="tab-icon">🤝</span><span class="tab-label">Prestata.</span>
+    </button>
+    <button class="tab-item" onclick="goTab('guests',this)">
+      <span class="tab-icon">👥</span><span class="tab-label">Invités</span>
+    </button>
+    <button class="tab-item" onclick="goTab('table',this)">
+      <span class="tab-icon">🪑</span><span class="tab-label">Tables</span>
+    </button>
+    <button class="tab-item" onclick="goTab('budget',this)">
+      <span class="tab-icon">💰</span><span class="tab-label">Budget</span>
+    </button>
+    <button class="tab-item" onclick="goTab('planning',this)">
+      <span class="tab-icon">📅</span><span class="tab-label">Planning</span>
+    </button>
+    <button class="tab-item" onclick="goTab('notes',this)">
+      <span class="tab-icon">📝</span><span class="tab-label">Notes</span>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openFab()">＋</button>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ══════════ SHEETS ══════════ -->
+
+<!-- Checklist Add -->
+<div class="sheet-overlay" id="sh-check" onclick="closeSheet('sh-check')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sh-check-title">Nouvelle tâche</div>
+    <input type="hidden" id="check-edit-id">
+    <div class="form-group"><label class="lbl">Tâche</label><input type="text" id="ck-text" placeholder="Description…"></div>
+    <div class="g2">
+      <div class="form-group"><label class="lbl">Catégorie</label>
+        <select id="ck-cat">
+          <option>Lieu</option><option>Cérémonie</option><option>Prestataires</option>
+          <option>Tenue</option><option>Invités</option><option>Décoration</option>
+          <option>Administratif</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="lbl">Priorité</label>
+        <select id="ck-prio">
+          <option value="haute">🔴 Haute</option>
+          <option value="normale" selected>🟡 Normale</option>
+          <option value="basse">🟢 Basse</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="lbl">Échéance</label><input type="date" id="ck-due"></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeSheet('sh-check')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveTask()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Vendor Add -->
+<div class="sheet-overlay" id="sh-vendor" onclick="closeSheet('sh-vendor')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sh-vendor-title">Nouveau prestataire</div>
+    <input type="hidden" id="vendor-edit-id">
+    <div class="g2">
+      <div class="form-group"><label class="lbl">Nom / Société</label><input type="text" id="vd-name" placeholder="Nom…"></div>
+      <div class="form-group"><label class="lbl">Type</label>
+        <select id="vd-type">
+          <option>Lieu</option><option>Photographe</option><option>Vidéaste</option>
+          <option>Fleuriste</option><option>Traiteur</option><option>Musique / DJ</option>
+          <option>Coiffure & Maquillage</option><option>Voiture</option><option>Gâteau</option>
+          <option>Église</option><option>Mairie</option><option>Autre</option>
+        </select>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="form-group"><label class="lbl">Téléphone</label><input type="tel" id="vd-tel" placeholder="06…"></div>
+      <div class="form-group"><label class="lbl">Email</label><input type="email" id="vd-email" placeholder="email@…"></div>
+    </div>
+    <div class="g2">
+      <div class="form-group"><label class="lbl">Devis (€)</label><input type="number" id="vd-price" placeholder="0"></div>
+      <div class="form-group"><label class="lbl">Statut</label>
+        <select id="vd-status">
+          <option value="recherche">En recherche</option>
+          <option value="devis">Devis demandé</option>
+          <option value="confirmé">Confirmé ✓</option>
+          <option value="signé">Contrat signé</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label class="lbl">Notes</label><textarea id="vd-notes" placeholder="Conditions, détails…"></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeSheet('sh-vendor')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveVendor()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Guest Add -->
+<div class="sheet-overlay" id="sh-guest" onclick="closeSheet('sh-guest')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sh-guest-title">Nouvel invité</div>
+    <input type="hidden" id="guest-edit-id">
+    <div class="g2">
+      <div class="form-group"><label class="lbl">Prénom</label><input type="text" id="gst-prenom" placeholder="Marie"></div>
+      <div class="form-group"><label class="lbl">Nom</label><input type="text" id="gst-nom" placeholder="Dupont"></div>
+    </div>
+    <div class="g2">
+      <div class="form-group"><label class="lbl">Côté</label>
+        <select id="gst-side">
+          <option value="mariée">Mariée</option><option value="marié">Marié</option><option value="commun">Commun</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="lbl">RSVP</label>
+        <select id="gst-rsvp">
+          <option value="en attente">En attente</option><option value="confirmé">Confirmé</option><option value="décliné">Décliné</option>
+        </select>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="form-group"><label class="lbl">Menu</label>
+        <select id="gst-menu">
+          <option value="adulte">Adulte</option><option value="enfant">Enfant</option>
+          <option value="végétarien">Végétarien</option><option value="vegan">Vegan</option><option value="halal">Halal</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="lbl">Allergies</label><input type="text" id="gst-allergy" placeholder="Noix, gluten…"></div>
+    </div>
+    <div class="form-group"><label class="lbl">Notes</label><textarea id="gst-notes" placeholder="Hébergement, transport…"></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeSheet('sh-guest')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveGuest()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Budget Add -->
+<div class="sheet-overlay" id="sh-budget" onclick="closeSheet('sh-budget')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sh-budget-title">Nouvelle dépense</div>
+    <input type="hidden" id="budget-edit-id">
+    <div class="form-group"><label class="lbl">Description</label><input type="text" id="bg-label" placeholder="Robe de mariée…"></div>
+    <div class="g2">
+      <div class="form-group"><label class="lbl">Catégorie</label>
+        <select id="bg-cat">
+          <option>Lieu</option><option>Traiteur</option><option>Photographe</option><option>Vidéaste</option>
+          <option>Fleuriste</option><option>Tenue</option><option>Musique</option><option>Voiture</option>
+          <option>Faire-part</option><option>Déco</option><option>Gâteau</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="lbl">Montant (€)</label><input type="number" id="bg-amount" placeholder="0"></div>
+    </div>
+    <div class="form-group"><label class="lbl">Statut</label>
+      <select id="bg-status">
+        <option value="prévu">⏳ Prévu</option>
+        <option value="acompte">💳 Acompte versé</option>
+        <option value="payé">✓ Payé</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeSheet('sh-budget')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveBudget()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Planning Add -->
+<div class="sheet-overlay" id="sh-planning" onclick="closeSheet('sh-planning')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Ajouter un moment</div>
+    <input type="hidden" id="plan-edit-id">
+    <div class="g2">
+      <div class="form-group"><label class="lbl">Heure</label><input type="time" id="pl-time" value="10:00"></div>
+      <div class="form-group"><label class="lbl">Période</label>
+        <select id="pl-period"><option value="matin">Matin</option><option value="soir">Soirée</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="lbl">Événement</label><input type="text" id="pl-event" placeholder="ex: Arrivée des mariés"></div>
+    <div class="form-group"><label class="lbl">Lieu / Note</label><input type="text" id="pl-note" placeholder="Église, salle…"></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeSheet('sh-planning')">Annuler</button>
+      <button class="btn btn-gold" onclick="savePlanning()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Table Add -->
+<div class="sheet-overlay" id="sh-table" onclick="closeSheet('sh-table')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sh-table-title">Nouvelle table</div>
+    <input type="hidden" id="table-edit-id">
+    <div class="g2">
+      <div class="form-group"><label class="lbl">Nom</label><input type="text" id="tbl-name" placeholder="Table des mariés"></div>
+      <div class="form-group"><label class="lbl">Capacité</label><input type="number" id="tbl-seats" value="8" min="1" max="30"></div>
+    </div>
+    <div class="form-group"><label class="lbl">Forme</label>
+      <select id="tbl-shape"><option value="ronde">Ronde</option><option value="rectangulaire">Rectangulaire</option><option value="ovale">Ovale</option></select>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeSheet('sh-table')">Annuler</button>
+      <button class="btn btn-gold" onclick="saveTable()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Table Assign -->
+<div class="sheet-overlay" id="sh-assign" onclick="closeSheet('sh-assign')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sh-assign-title">Placer des invités</div>
+    <div id="assign-seated" style="margin-bottom:14px"></div>
+    <div class="section-label">Invités disponibles</div>
+    <div id="assign-pool"></div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="closeSheet('sh-assign')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Install Banner -->
+<div id="install-banner" style="display:none;position:fixed;bottom:calc(var(--tab-h) + var(--safe-bot) + 10px);left:12px;right:12px;z-index:90;background:var(--deep);color:var(--gold-light);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--shadow-lg)">
+  <div style="font-size:13px;font-weight:600;margin-bottom:4px">📲 Installer sur iPhone</div>
+  <div style="font-size:12px;opacity:.8;line-height:1.5">Appuyez sur <strong>⬆ Partager</strong> puis <strong>"Sur l'écran d'accueil"</strong> pour utiliser cette app comme une vraie application.</div>
+  <button onclick="document.getElementById('install-banner').style.display='none'" style="position:absolute;top:10px;right:12px;background:none;border:none;color:var(--gold-light);font-size:18px;cursor:pointer">✕</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  WEDDING PLANNER — Safari iOS compatible (ES5+)
+// ═══════════════════════════════════════════════════════
+
+var STORE_KEY = 'wedding_pwa_v2';
+var D = loadData();
+var currentTab = 'home';
+var currentCheckFilter = 'all';
+var assignTableId = null;
+var toastTimer = null;
+var cdInterval = null;
+var noteTimer = null;
+
+// ─── DATA ───────────────────────────────────────────
+function defaultData() {
+  return {
+    config: { names:'', date:'', time:'11:00', lieu:'', budget: 20000 },
+    tasks: [], vendors: [], guests: [], tables: [], budget: [], planning: [], notes: []
+  };
+}
+
+function loadData() {
+  try {
+    var s = localStorage.getItem(STORE_KEY);
+    if (s) { var d = JSON.parse(s); if (d && d.config) return d; }
+  } catch(e) {}
+  return defaultData();
+}
+
+function save(msg) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(D)); } catch(e) {}
+  if (msg) showToast(msg);
+  updateStats();
+}
+
+// ─── UTILS ──────────────────────────────────────────
+function uid() {
+  return Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+}
+function fmt(n) {
+  var num = parseFloat(n) || 0;
+  return num.toLocaleString('fr-FR', {style:'currency', currency:'EUR', maximumFractionDigits:0});
+}
+function esc(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function el(id) { return document.getElementById(id); }
+function setText(id, val) { var e = el(id); if (e) e.textContent = val; }
+function setHTML(id, val) { var e = el(id); if (e) e.innerHTML = val; }
+function qAll(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+// ─── TOAST ──────────────────────────────────────────
+function showToast(msg) {
+  var t = el('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+
+// ─── NAVIGATION ─────────────────────────────────────
+function goTab(tab, btn) {
+  qAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  qAll('.tab-item').forEach(function(t) { t.classList.remove('active'); });
+  var page = el('page-' + tab);
+  if (page) page.classList.add('active');
+  if (btn) btn.classList.add('active');
+  currentTab = tab;
+  renderPage(tab);
+  updateFab(tab);
+}
+
+function renderPage(tab) {
+  if (tab === 'home') renderHome();
+  else if (tab === 'check') renderChecklist();
+  else if (tab === 'vendors') renderVendors();
+  else if (tab === 'guests') renderGuests();
+  else if (tab === 'table') renderTables();
+  else if (tab === 'budget') renderBudget();
+  else if (tab === 'planning') renderPlanning();
+  else if (tab === 'notes') renderNotes();
+}
+
+var FAB_TABS = { check:1, vendors:1, guests:1, table:1, budget:1, planning:1, notes:1 };
+function updateFab(tab) {
+  var fab = el('fab');
+  if (!fab) return;
+  fab.style.display = FAB_TABS[tab] ? 'flex' : 'none';
+}
+function openFab() {
+  if (currentTab === 'check') openSheet('sh-check', 'check');
+  else if (currentTab === 'vendors') openSheet('sh-vendor', 'vendor');
+  else if (currentTab === 'guests') openSheet('sh-guest', 'guest');
+  else if (currentTab === 'table') openSheet('sh-table', 'table');
+  else if (currentTab === 'budget') openSheet('sh-budget', 'budget');
+  else if (currentTab === 'planning') openSheet('sh-planning', 'planning');
+  else if (currentTab === 'notes') addNote();
+}
+
+// ─── SHEETS ─────────────────────────────────────────
+function openSheet(id, type) {
+  if (type === 'check') {
+    el('check-edit-id').value = '';
+    el('sh-check-title').textContent = 'Nouvelle tâche';
+    el('ck-text').value = '';
+    el('ck-due').value = '';
+    el('ck-prio').value = 'normale';
+  }
+  if (type === 'vendor') {
+    el('vendor-edit-id').value = '';
+    el('sh-vendor-title').textContent = 'Nouveau prestataire';
+    el('vd-name').value = ''; el('vd-tel').value = ''; el('vd-email').value = '';
+    el('vd-price').value = ''; el('vd-notes').value = '';
+    el('vd-status').value = 'recherche';
+  }
+  if (type === 'guest') {
+    el('guest-edit-id').value = '';
+    el('sh-guest-title').textContent = 'Nouvel invité';
+    el('gst-prenom').value = ''; el('gst-nom').value = '';
+    el('gst-allergy').value = ''; el('gst-notes').value = '';
+    el('gst-rsvp').value = 'en attente'; el('gst-menu').value = 'adulte';
+  }
+  if (type === 'budget') {
+    el('budget-edit-id').value = '';
+    el('sh-budget-title').textContent = 'Nouvelle dépense';
+    el('bg-label').value = ''; el('bg-amount').value = '';
+    el('bg-status').value = 'prévu';
+  }
+  if (type === 'table') {
+    el('table-edit-id').value = '';
+    el('sh-table-title').textContent = 'Nouvelle table';
+    el('tbl-name').value = ''; el('tbl-seats').value = '8';
+  }
+  var sheet = el(id);
+  if (sheet) sheet.classList.add('open');
+}
+function closeSheet(id) {
+  var sheet = el(id);
+  if (sheet) sheet.classList.remove('open');
+}
+
+// ─── CONFIG / HOME ───────────────────────────────────
+function saveConfig() {
+  D.config.names = el('cfg-names').value;
+  D.config.date = el('cfg-date').value;
+  D.config.time = el('cfg-time').value || '11:00';
+  D.config.lieu = el('cfg-lieu').value;
+  D.config.budget = parseFloat(el('cfg-budget').value) || 20000;
+  save();
+  updateHeader();
+}
+
+function loadConfig() {
+  var c = D.config;
+  el('cfg-names').value = c.names || '';
+  el('cfg-date').value = c.date || '';
+  el('cfg-time').value = c.time || '11:00';
+  el('cfg-lieu').value = c.lieu || '';
+  el('cfg-budget').value = c.budget || 20000;
+  updateHeader();
+}
+
+function updateHeader() {
+  var t = D.config.names || 'Mon Mariage';
+  var parts = t.split(' & ');
+  var titleEl = el('header-title');
+  if (!titleEl) return;
+  if (parts.length === 2) {
+    titleEl.innerHTML = parts[0] + ' <em style="color:#c9a96e">& ' + esc(parts[1]) + '</em>';
+  } else {
+    titleEl.innerHTML = 'Mon <em style="color:#c9a96e">Mariage</em>';
+  }
+}
+
+function startCountdown() {
+  clearInterval(cdInterval);
+  cdInterval = setInterval(tickCountdown, 1000);
+  tickCountdown();
+}
+
+function tickCountdown() {
+  if (!D.config.date) return;
+  try {
+    var wed = new Date(D.config.date + 'T' + (D.config.time || '11:00') + ':00');
+    var now = new Date();
+    var diff = wed - now;
+    if (diff <= 0) {
+      setText('cd-j', '🎊'); setText('cd-h', ''); setText('cd-m', ''); setText('cd-s', '');
+      return;
+    }
+    setText('cd-j', Math.floor(diff / 86400000));
+    setText('cd-h', pad(Math.floor((diff % 86400000) / 3600000)));
+    setText('cd-m', pad(Math.floor((diff % 3600000) / 60000)));
+    setText('cd-s', pad(Math.floor((diff % 60000) / 1000)));
+  } catch(e) {}
+}
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+function updateStats() {
+  var conf = 0, done = 0, spent = 0, okV = 0;
+  for (var i = 0; i < D.guests.length; i++) if (D.guests[i].rsvp === 'confirmé') conf++;
+  for (var i = 0; i < D.tasks.length; i++) if (D.tasks[i].done) done++;
+  for (var i = 0; i < D.budget.length; i++) spent += parseFloat(D.budget[i].amount) || 0;
+  for (var i = 0; i < D.vendors.length; i++) if (D.vendors[i].status === 'confirmé' || D.vendors[i].status === 'signé') okV++;
+  var pct = D.tasks.length ? Math.round(done / D.tasks.length * 100) : 0;
+
+  setText('st-invites', conf);
+  setText('st-tasks', pct + '%');
+  setText('st-budget', spent >= 1000 ? Math.round(spent/1000) + 'k€' : Math.round(spent) + '€');
+  setText('st-vendors', okV);
+
+  var pending = D.tasks.length - done;
+  var dot = el('dot-check');
+  if (dot) dot.classList[pending > 0 ? 'add' : 'remove']('show');
+  renderProgressItems();
+}
+
+function renderProgressItems() {
+  var budget = D.config.budget || 20000;
+  var spent = 0;
+  for (var i = 0; i < D.budget.length; i++) spent += parseFloat(D.budget[i].amount) || 0;
+  var done = 0;
+  for (var i = 0; i < D.tasks.length; i++) if (D.tasks[i].done) done++;
+  var rsvpDone = 0;
+  for (var i = 0; i < D.guests.length; i++) if (D.guests[i].rsvp !== 'en attente') rsvpDone++;
+  var okV = 0;
+  for (var i = 0; i < D.vendors.length; i++) if (D.vendors[i].status === 'confirmé' || D.vendors[i].status === 'signé') okV++;
+
+  var items = [
+    { label: 'Checklist', val: D.tasks.length ? Math.round(done/D.tasks.length*100) : 0 },
+    { label: 'Budget engagé', val: Math.min(100, Math.round(spent/budget*100)) },
+    { label: 'RSVP reçus', val: D.guests.length ? Math.round(rsvpDone/D.guests.length*100) : 0 },
+    { label: 'Prestataires OK', val: D.vendors.length ? Math.round(okV/D.vendors.length*100) : 0 }
+  ];
+  var html = '';
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    html += '<div style="margin-bottom:12px">' +
+      '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">' +
+      '<span>' + it.label + '</span><span style="font-weight:600">' + it.val + '%</span></div>' +
+      '<div class="prog-wrap"><div class="prog-fill" style="width:' + it.val + '%"></div></div></div>';
+  }
+  setHTML('progress-items', html);
+}
+
+function renderHome() {
+  loadConfig();
+  startCountdown();
+  updateStats();
+}
+
+// ─── CHECKLIST ───────────────────────────────────────
+var CAT_ICONS = {
+  'Lieu':'🏰','Cérémonie':'⛪','Prestataires':'🤝','Tenue':'👗',
+  'Invités':'👥','Décoration':'🌸','Administratif':'📋','Autre':'✦'
+};
+
+function checkFilter(f, btn) {
+  currentCheckFilter = f;
+  qAll('#check-seg .seg-btn').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderChecklist();
+}
+
+function renderChecklist() {
+  var done = 0;
+  for (var i = 0; i < D.tasks.length; i++) if (D.tasks[i].done) done++;
+  setText('check-sub', done + ' / ' + D.tasks.length + ' tâches complétées');
+
+  var filtered = [];
+  for (var i = 0; i < D.tasks.length; i++) {
+    var t = D.tasks[i];
+    if (currentCheckFilter === 'all') filtered.push(t);
+    else if (currentCheckFilter === 'done' && t.done) filtered.push(t);
+    else if (currentCheckFilter === 'todo' && !t.done) filtered.push(t);
+  }
+
+  if (!filtered.length) {
+    setHTML('check-list', '<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">' +
+      (currentCheckFilter === 'done' ? 'Aucune tâche complétée' : 'Toutes les tâches sont faites !') +
+      '</div></div>');
+    return;
+  }
+
+  // Group by category
+  var cats = {}, catOrder = [];
+  for (var i = 0; i < filtered.length; i++) {
+    var t = filtered[i];
+    if (!cats[t.cat]) { cats[t.cat] = []; catOrder.push(t.cat); }
+    cats[t.cat].push(t);
+  }
+
+  var html = '';
+  for (var ci = 0; ci < catOrder.length; ci++) {
+    var cat = catOrder[ci];
+    var tasks = cats[cat];
+    html += '<div class="section-label">' + (CAT_ICONS[cat] || '✦') + ' ' + esc(cat) + '</div>';
+    html += '<div class="list-group">';
+    for (var ti = 0; ti < tasks.length; ti++) {
+      var t = tasks[ti];
+      var prioLabel = t.priority === 'haute' ? '🔴 Haute priorité' : t.priority === 'basse' ? '🟢 Basse' : '';
+      var dueLabel = t.due ? new Date(t.due + 'T12:00').toLocaleDateString('fr-FR', {day:'numeric',month:'short'}) : '';
+      var meta = [prioLabel, dueLabel].filter(function(x) { return x; }).join(' · ');
+      html += '<div class="check-row">' +
+        '<div class="check-circle ' + (t.done ? 'done' : '') + '" onclick="toggleTask(\'' + t.id + '\')"></div>' +
+        '<div class="check-body" onclick="editTask(\'' + t.id + '\')">' +
+        '<div class="check-text ' + (t.done ? 'done' : '') + '">' + esc(t.text) + '</div>' +
+        (meta ? '<div class="check-meta">' + meta + '</div>' : '') +
+        '</div>' +
+        '<button onclick="deleteTask(\'' + t.id + '\')" style="background:none;border:none;font-size:16px;color:#9a8070;cursor:pointer;padding:4px">🗑</button>' +
+        '</div>';
+    }
+    html += '</div>';
+  }
+  setHTML('check-list', html);
+}
+
+function toggleTask(id) {
+  for (var i = 0; i < D.tasks.length; i++) {
+    if (D.tasks[i].id === id) { D.tasks[i].done = !D.tasks[i].done; break; }
+  }
+  save(D.tasks.filter(function(t){return t.id===id;})[0].done ? '✅ Tâche complétée !' : '↩️ Réouverte');
+  renderChecklist();
+}
+
+function editTask(id) {
+  var t = null;
+  for (var i = 0; i < D.tasks.length; i++) if (D.tasks[i].id === id) { t = D.tasks[i]; break; }
+  if (!t) return;
+  el('check-edit-id').value = id;
+  el('sh-check-title').textContent = 'Modifier la tâche';
+  el('ck-text').value = t.text;
+  el('ck-cat').value = t.cat;
+  el('ck-prio').value = t.priority || 'normale';
+  el('ck-due').value = t.due || '';
+  el('sh-check').classList.add('open');
+}
+
+function saveTask() {
+  var text = el('ck-text').value.trim();
+  if (!text) return;
+  var editId = el('check-edit-id').value;
+  var existDone = false;
+  if (editId) {
+    for (var i = 0; i < D.tasks.length; i++) if (D.tasks[i].id === editId) { existDone = D.tasks[i].done; break; }
+  }
+  var obj = { id: editId || uid(), text: text, cat: el('ck-cat').value,
+    priority: el('ck-prio').value, due: el('ck-due').value, done: existDone };
+  if (editId) {
+    for (var i = 0; i < D.tasks.length; i++) if (D.tasks[i].id === editId) { D.tasks[i] = obj; break; }
+  } else { D.tasks.push(obj); }
+  closeSheet('sh-check');
+  save(editId ? '✏️ Tâche modifiée' : '✅ Tâche ajoutée !');
+  renderChecklist();
+}
+
+function deleteTask(id) {
+  if (!confirm('Supprimer cette tâche ?')) return;
+  D.tasks = D.tasks.filter(function(t) { return t.id !== id; });
+  save('🗑 Tâche supprimée');
+  renderChecklist();
+}
+
+function loadDefaultChecklist() {
+  var items = [
+    {cat:'Lieu', text:'Visiter et réserver le lieu de réception', priority:'haute'},
+    {cat:'Cérémonie', text:'Prendre RDV à la mairie', priority:'haute'},
+    {cat:'Cérémonie', text:'Contacter le prêtre / officiant', priority:'haute'},
+    {cat:'Prestataires', text:'Réserver le photographe', priority:'haute'},
+    {cat:'Prestataires', text:'Réserver le vidéaste', priority:'haute'},
+    {cat:'Prestataires', text:'Choisir le traiteur et déguster', priority:'haute'},
+    {cat:'Prestataires', text:'Réserver la musique / DJ', priority:'normale'},
+    {cat:'Prestataires', text:'Choisir le fleuriste', priority:'normale'},
+    {cat:'Prestataires', text:'Réserver le gâteau de mariage', priority:'normale'},
+    {cat:'Prestataires', text:'Réserver la voiture des mariés', priority:'normale'},
+    {cat:'Prestataires', text:'Réserver coiffure & maquillage', priority:'normale'},
+    {cat:'Tenue', text:'Choisir la robe de mariée', priority:'haute'},
+    {cat:'Tenue', text:'Choisir la tenue du marié', priority:'normale'},
+    {cat:'Tenue', text:'Essayages et retouches', priority:'normale'},
+    {cat:'Tenue', text:'Choisir les alliances', priority:'haute'},
+    {cat:'Invités', text:'Établir la liste des invités', priority:'haute'},
+    {cat:'Invités', text:'Envoyer les save the date', priority:'haute'},
+    {cat:'Invités', text:'Envoyer les faire-part', priority:'haute'},
+    {cat:'Invités', text:'Gérer les RSVP', priority:'normale'},
+    {cat:'Invités', text:'Finaliser le plan de table', priority:'normale'},
+    {cat:'Administratif', text:'Constituer le dossier mariage civil', priority:'haute'},
+    {cat:'Administratif', text:'Confirmer tous les prestataires (J-1 mois)', priority:'haute'},
+    {cat:'Administratif', text:'Préparer les enveloppes de paiement', priority:'normale'},
+    {cat:'Décoration', text:'Définir le thème et les couleurs', priority:'normale'},
+    {cat:'Décoration', text:'Commander les décorations de table', priority:'normale'},
+    {cat:'Autre', text:'Préparer les discours / vœux', priority:'normale'},
+    {cat:'Autre', text:'Profiter de chaque instant ✦', priority:'haute'}
+  ];
+  for (var i = 0; i < items.length; i++) {
+    D.tasks.push({ id: uid(), text: items[i].text, cat: items[i].cat,
+      priority: items[i].priority, due: '', done: false });
+  }
+  save('✅ Checklist chargée !');
+  renderChecklist();
+}
+
+// ─── VENDORS ─────────────────────────────────────────
+var VENDOR_ICONS = {'Lieu':'🏰','Photographe':'📷','Vidéaste':'🎬','Fleuriste':'🌸',
+  'Traiteur':'🍽️','Musique / DJ':'🎵','Coiffure & Maquillage':'💄',
+  'Voiture':'🚗','Gâteau':'🎂','Église':'⛪','Mairie':'🏛️','Autre':'✦'};
+var STATUS_BADGE = {'recherche':'badge-gray','devis':'badge-gold','confirmé':'badge-green','signé':'badge-green'};
+var STATUS_LABEL = {'recherche':'En recherche','devis':'Devis demandé','confirmé':'Confirmé ✓','signé':'Contrat signé'};
+
+function renderVendors() {
+  if (!D.vendors.length) {
+    setHTML('vendors-list', '<div class="empty"><div class="empty-icon">🤝</div>' +
+      '<div class="empty-text">Aucun prestataire</div>' +
+      '<div class="empty-sub">Appuyez sur + pour en ajouter</div></div>');
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < D.vendors.length; i++) {
+    var v = D.vendors[i];
+    var ico = VENDOR_ICONS[v.type] || '✦';
+    var sbl = STATUS_BADGE[v.status] || 'badge-gray';
+    var slb = STATUS_LABEL[v.status] || v.status;
+    html += '<div class="vendor-card">' +
+      '<div class="vendor-head">' +
+      '<div class="vendor-icon-wrap">' + ico + '</div>' +
+      '<div class="vendor-info"><div class="vendor-name">' + esc(v.name) + '</div>' +
+      '<div class="vendor-type">' + esc(v.type) + '</div></div>' +
+      '<span class="badge ' + sbl + '">' + slb + '</span></div>' +
+      '<div class="vendor-body"><div>' +
+      (v.tel ? '<div class="vendor-detail">📞 <a href="tel:' + esc(v.tel) + '" style="color:#a07840">' + esc(v.tel) + '</a></div>' : '') +
+      (v.email ? '<div class="vendor-detail">✉️ <a href="mailto:' + esc(v.email) + '" style="color:#a07840">' + esc(v.email) + '</a></div>' : '') +
+      (v.price ? '<div class="vendor-detail">💰 ' + fmt(v.price) + '</div>' : '') +
+      (v.notes ? '<div class="vendor-detail" style="font-style:italic">' + esc(v.notes) + '</div>' : '') +
+      '</div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">' +
+      '<button class="btn btn-outline btn-sm" onclick="editVendor(\'' + v.id + '\')">✏️ Modifier</button>' +
+      '<button class="btn btn-sm" style="background:#fdf0f2;color:#d4808a" onclick="deleteVendor(\'' + v.id + '\')">🗑 Supprimer</button>' +
+      '</div></div></div>';
+  }
+  setHTML('vendors-list', html);
+}
+
+function editVendor(id) {
+  var v = null;
+  for (var i = 0; i < D.vendors.length; i++) if (D.vendors[i].id === id) { v = D.vendors[i]; break; }
+  if (!v) return;
+  el('vendor-edit-id').value = id;
+  el('sh-vendor-title').textContent = 'Modifier le prestataire';
+  el('vd-name').value = v.name; el('vd-type').value = v.type;
+  el('vd-tel').value = v.tel || ''; el('vd-email').value = v.email || '';
+  el('vd-price').value = v.price || ''; el('vd-status').value = v.status;
+  el('vd-notes').value = v.notes || '';
+  el('sh-vendor').classList.add('open');
+}
+
+function saveVendor() {
+  var name = el('vd-name').value.trim();
+  if (!name) return;
+  var editId = el('vendor-edit-id').value;
+  var obj = { id: editId || uid(), name: name, type: el('vd-type').value,
+    tel: el('vd-tel').value, email: el('vd-email').value,
+    price: el('vd-price').value, status: el('vd-status').value,
+    notes: el('vd-notes').value };
+  if (editId) {
+    for (var i = 0; i < D.vendors.length; i++) if (D.vendors[i].id === editId) { D.vendors[i] = obj; break; }
+  } else { D.vendors.push(obj); }
+  closeSheet('sh-vendor');
+  save(editId ? '✏️ Prestataire modifié' : '🤝 Prestataire ajouté !');
+  renderVendors();
+}
+
+function deleteVendor(id) {
+  if (!confirm('Supprimer ce prestataire ?')) return;
+  D.vendors = D.vendors.filter(function(v) { return v.id !== id; });
+  save('🗑 Prestataire supprimé');
+  renderVendors();
+}
+
+// ─── GUESTS ──────────────────────────────────────────
+var RSVP_BADGE = {'confirmé':'badge-green','en attente':'badge-gold','décliné':'badge-rose'};
+var RSVP_ICON = {'confirmé':'✓','en attente':'⏳','décliné':'✗'};
+
+function renderGuests() {
+  var conf=0, pend=0, decl=0, enf=0;
+  for (var i = 0; i < D.guests.length; i++) {
+    var g = D.guests[i];
+    if (g.rsvp === 'confirmé') conf++;
+    else if (g.rsvp === 'décliné') decl++;
+    else pend++;
+    if (g.menu === 'enfant') enf++;
+  }
+  setText('guests-sub', D.guests.length + ' invités');
+  setText('gst-conf', conf); setText('gst-pend', pend);
+  setText('gst-decl', decl); setText('gst-enf', enf);
+
+  if (!D.guests.length) {
+    setHTML('guests-list', '<div class="empty"><div class="empty-icon">👥</div>' +
+      '<div class="empty-text">Aucun invité</div>' +
+      '<div class="empty-sub">Appuyez sur + pour en ajouter</div></div>');
+    return;
+  }
+
+  var sides = {}, sideOrder = [];
+  for (var i = 0; i < D.guests.length; i++) {
+    var g = D.guests[i];
+    if (!sides[g.side]) { sides[g.side] = []; sideOrder.push(g.side); }
+    sides[g.side].push(g);
+  }
+  var html = '';
+  for (var si = 0; si < sideOrder.length; si++) {
+    var side = sideOrder[si];
+    var gs = sides[side];
+    html += '<div class="section-label">' + esc(side) + '</div><div class="list-group">';
+    for (var gi = 0; gi < gs.length; gi++) {
+      var g = gs[gi];
+      var initials = ((g.prenom||'')[0]||'').toUpperCase() + ((g.nom||'')[0]||'').toUpperCase();
+      var tbl = null;
+      for (var ti = 0; ti < D.tables.length; ti++) if (D.tables[ti].id === g.tableId) { tbl = D.tables[ti]; break; }
+      var rsvpB = RSVP_BADGE[g.rsvp] || 'badge-gray';
+      var rsvpI = RSVP_ICON[g.rsvp] || '?';
+      html += '<div class="guest-row">' +
+        '<div class="guest-avatar">' + initials + '</div>' +
+        '<div class="guest-info" onclick="editGuest(\'' + g.id + '\')">' +
+        '<div class="guest-name">' + esc(g.prenom) + ' ' + esc(g.nom||'') + '</div>' +
+        '<div class="guest-meta">' + esc(g.menu) + (tbl ? ' · 🪑 ' + esc(tbl.name) : ' · Non placé') + '</div></div>' +
+        '<span class="badge ' + rsvpB + '" onclick="cycleRsvp(\'' + g.id + '\')" style="cursor:pointer">' + rsvpI + ' ' + esc(g.rsvp) + '</span>' +
+        '<button onclick="deleteGuest(\'' + g.id + '\')" style="background:none;border:none;font-size:16px;color:#9a8070;cursor:pointer;padding:4px 4px 4px 8px">🗑</button>' +
+        '</div>';
+    }
+    html += '</div>';
+  }
+  setHTML('guests-list', html);
+}
+
+function cycleRsvp(id) {
+  var cycle = ['en attente','confirmé','décliné'];
+  for (var i = 0; i < D.guests.length; i++) {
+    if (D.guests[i].id === id) {
+      var idx = cycle.indexOf(D.guests[i].rsvp);
+      D.guests[i].rsvp = cycle[(idx + 1) % cycle.length];
+      break;
+    }
+  }
+  save('RSVP mis à jour');
+  renderGuests();
+}
+
+function editGuest(id) {
+  var g = null;
+  for (var i = 0; i < D.guests.length; i++) if (D.guests[i].id === id) { g = D.guests[i]; break; }
+  if (!g) return;
+  el('guest-edit-id').value = id;
+  el('sh-guest-title').textContent = "Modifier l'invité";
+  el('gst-prenom').value = g.prenom; el('gst-nom').value = g.nom || '';
+  el('gst-side').value = g.side; el('gst-rsvp').value = g.rsvp;
+  el('gst-menu').value = g.menu; el('gst-allergy').value = g.allergy || '';
+  el('gst-notes').value = g.notes || '';
+  el('sh-guest').classList.add('open');
+}
+
+function saveGuest() {
+  var prenom = el('gst-prenom').value.trim();
+  if (!prenom) return;
+  var editId = el('guest-edit-id').value;
+  var existTableId = null;
+  if (editId) {
+    for (var i = 0; i < D.guests.length; i++) if (D.guests[i].id === editId) { existTableId = D.guests[i].tableId; break; }
+  }
+  var obj = { id: editId || uid(), prenom: prenom, nom: el('gst-nom').value,
+    side: el('gst-side').value, rsvp: el('gst-rsvp').value,
+    menu: el('gst-menu').value, allergy: el('gst-allergy').value,
+    notes: el('gst-notes').value, tableId: existTableId || null };
+  if (editId) {
+    for (var i = 0; i < D.guests.length; i++) if (D.guests[i].id === editId) { D.guests[i] = obj; break; }
+  } else { D.guests.push(obj); }
+  closeSheet('sh-guest');
+  save(editId ? '✏️ Invité modifié' : '👥 Invité ajouté !');
+  renderGuests();
+}
+
+function deleteGuest(id) {
+  if (!confirm('Supprimer cet invité ?')) return;
+  D.guests = D.guests.filter(function(g) { return g.id !== id; });
+  for (var i = 0; i < D.tables.length; i++) {
+    if (D.tables[i].seated) D.tables[i].seated = D.tables[i].seated.filter(function(gid) { return gid !== id; });
+  }
+  save('🗑 Invité supprimé');
+  renderGuests();
+}
+
+// ─── TABLES ──────────────────────────────────────────
+function renderTables() {
+  var placed = 0, total = 0;
+  for (var i = 0; i < D.guests.length; i++) {
+    if (D.guests[i].tableId) placed++;
+    if (D.guests[i].rsvp === 'confirmé') total++;
+  }
+  setText('table-sub', placed + '/' + total + ' confirmés placés');
+
+  if (!D.tables.length) {
+    setHTML('table-list', '<div class="empty"><div class="empty-icon">🪑</div>' +
+      '<div class="empty-text">Aucune table créée</div>' +
+      '<div class="empty-sub">Appuyez sur + pour créer une table</div></div>');
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < D.tables.length; i++) {
+    var t = D.tables[i];
+    var seated = [];
+    for (var j = 0; j < D.guests.length; j++) if (D.guests[j].tableId === t.id) seated.push(D.guests[j]);
+    var pct = Math.round(seated.length / t.seats * 100);
+    var shape = t.shape === 'ronde' ? '⭕' : t.shape === 'ovale' ? '🔵' : '⬛';
+    var seatsHtml = '';
+    for (var s = 0; s < seated.length; s++) {
+      seatsHtml += '<span class="seat-chip">' + esc(seated[s].prenom) +
+        '<span class="seat-remove" onclick="unseatGuest(\'' + seated[s].id + '\',\'' + t.id + '\')"> ✕</span></span>';
+    }
+    var emptySlots = t.seats - seated.length;
+    for (var e = 0; e < emptySlots; e++) seatsHtml += '<span class="seat-chip empty">— libre —</span>';
+    html += '<div class="table-card-plan">' +
+      '<div class="table-head-plan">' +
+      '<div><div class="table-name-plan">' + shape + ' ' + esc(t.name) + '</div>' +
+      '<div class="table-cap">' + seated.length + '/' + t.seats + ' places · ' + esc(t.shape) + '</div></div>' +
+      '<div style="display:flex;gap:6px;align-items:center">' +
+      '<button class="btn btn-gold btn-sm" onclick="openAssign(\'' + t.id + '\')">+ Placer</button>' +
+      '<button class="btn btn-sm" style="background:#fdf0f2;color:#d4808a" onclick="deleteTable(\'' + t.id + '\')">🗑</button>' +
+      '</div></div>' +
+      '<div class="prog-wrap" style="margin:0;border-radius:0;height:4px"><div class="prog-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="seat-grid">' + seatsHtml + '</div></div>';
+  }
+  setHTML('table-list', html);
+}
+
+function openAssign(tableId) {
+  assignTableId = tableId;
+  var t = null;
+  for (var i = 0; i < D.tables.length; i++) if (D.tables[i].id === tableId) { t = D.tables[i]; break; }
+  if (!t) return;
+  el('sh-assign-title').textContent = 'Table : ' + t.name;
+
+  var seated = [];
+  for (var i = 0; i < D.guests.length; i++) if (D.guests[i].tableId === tableId) seated.push(D.guests[i]);
+  var seatedHtml = '<div class="section-label">Déjà placés (' + seated.length + '/' + t.seats + ')</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px">';
+  if (seated.length) {
+    for (var i = 0; i < seated.length; i++) {
+      seatedHtml += '<span class="seat-chip">' + esc(seated[i].prenom) + ' ' + esc(seated[i].nom||'') +
+        '<span class="seat-remove" onclick="unseatGuest(\'' + seated[i].id + '\',\'' + tableId + '\');openAssign(\'' + tableId + '\')"> ✕</span></span>';
+    }
+  } else { seatedHtml += '<span style="color:#9a8070;font-size:13px">Table vide</span>'; }
+  seatedHtml += '</div>';
+  setHTML('assign-seated', seatedHtml);
+
+  var available = [];
+  for (var i = 0; i < D.guests.length; i++) if (D.guests[i].rsvp === 'confirmé' && !D.guests[i].tableId) available.push(D.guests[i]);
+  var poolHtml = '';
+  if (available.length) {
+    poolHtml = '<div class="list-group">';
+    for (var i = 0; i < available.length; i++) {
+      var g = available[i];
+      poolHtml += '<div class="guest-row" onclick="seatGuest(\'' + g.id + '\',\'' + tableId + '\')">' +
+        '<div class="guest-avatar">' + ((g.prenom||'')[0]||'').toUpperCase() + '</div>' +
+        '<div class="guest-info"><div class="guest-name">' + esc(g.prenom) + ' ' + esc(g.nom||'') + '</div>' +
+        '<div class="guest-meta">' + esc(g.menu) + ' · ' + esc(g.side) + '</div></div>' +
+        '<span style="color:#c9a96e;font-size:20px">+</span></div>';
+    }
+    poolHtml += '</div>';
+  } else { poolHtml = '<div style="color:#9a8070;font-size:13px;padding:10px 0">Tous les invités confirmés sont placés ✓</div>'; }
+  setHTML('assign-pool', poolHtml);
+  el('sh-assign').classList.add('open');
+}
+
+function seatGuest(guestId, tableId) {
+  var t = null;
+  for (var i = 0; i < D.tables.length; i++) if (D.tables[i].id === tableId) { t = D.tables[i]; break; }
+  if (!t) return;
+  var seated = 0;
+  for (var i = 0; i < D.guests.length; i++) if (D.guests[i].tableId === tableId) seated++;
+  if (seated >= t.seats) { showToast('⚠️ Table complète !'); return; }
+  for (var i = 0; i < D.guests.length; i++) if (D.guests[i].id === guestId) { D.guests[i].tableId = tableId; break; }
+  save('🪑 Invité placé !');
+  openAssign(tableId);
+  renderTables();
+}
+
+function unseatGuest(guestId, tableId) {
+  for (var i = 0; i < D.guests.length; i++) if (D.guests[i].id === guestId) { D.guests[i].tableId = null; break; }
+  save('↩️ Invité retiré de la table');
+  renderTables();
+}
+
+function saveTable() {
+  var name = el('tbl-name').value.trim();
+  if (!name) return;
+  var editId = el('table-edit-id').value;
+  var obj = { id: editId || uid(), name: name,
+    seats: parseInt(el('tbl-seats').value) || 8,
+    shape: el('tbl-shape').value };
+  if (editId) {
+    for (var i = 0; i < D.tables.length; i++) if (D.tables[i].id === editId) { D.tables[i] = obj; break; }
+  } else { D.tables.push(obj); }
+  closeSheet('sh-table');
+  save(editId ? '✏️ Table modifiée' : '🪑 Table créée !');
+  renderTables();
+}
+
+function deleteTable(id) {
+  if (!confirm('Supprimer cette table ?')) return;
+  for (var i = 0; i < D.guests.length; i++) if (D.guests[i].tableId === id) D.guests[i].tableId = null;
+  D.tables = D.tables.filter(function(t) { return t.id !== id; });
+  save('🗑 Table supprimée');
+  renderTables();
+}
+
+// ─── BUDGET ──────────────────────────────────────────
+var CAT_COLORS = {'Lieu':'#c9a96e','Traiteur':'#b8860b','Photographe':'#8b7355',
+  'Vidéaste':'#6b7c8b','Fleuriste':'#d4a0a0','Tenue':'#c9a0c9','Musique':'#7b6b8b',
+  'Voiture':'#5a7a5a','Faire-part':'#a07840','Déco':'#8b9e7a','Gâteau':'#d4a070','Autre':'#808080'};
+var STAT_LABEL2 = {'prévu':'⏳ Prévu','acompte':'💳 Acompte','payé':'✓ Payé'};
+var STAT_BADGE2 = {'prévu':'badge-gray','acompte':'badge-gold','payé':'badge-green'};
+
+function renderBudget() {
+  var budget = D.config.budget || 20000;
+  var spent = 0, paid = 0;
+  for (var i = 0; i < D.budget.length; i++) {
+    spent += parseFloat(D.budget[i].amount) || 0;
+    if (D.budget[i].status === 'payé') paid += parseFloat(D.budget[i].amount) || 0;
+  }
+  var pct = Math.min(100, Math.round(spent / budget * 100));
+  setText('b-spent', fmt(spent));
+  el('b-bar').style.width = pct + '%';
+  el('b-bar').style.background = pct > 90 ? '#e08080' : '#f0e4c8';
+  setText('b-sub', pct + '% — sur ' + fmt(budget) + ' · Payé : ' + fmt(paid));
+
+  if (!D.budget.length) {
+    setHTML('budget-list', '<div class="empty"><div class="empty-icon">💰</div><div class="empty-text">Aucune dépense</div></div>');
+    return;
+  }
+  var html = '<div class="list-group">';
+  for (var i = 0; i < D.budget.length; i++) {
+    var b = D.budget[i];
+    var col = CAT_COLORS[b.cat] || '#ccc';
+    var sbl = STAT_BADGE2[b.status] || 'badge-gray';
+    var slb = STAT_LABEL2[b.status] || b.status;
+    html += '<div class="budget-row-item">' +
+      '<div class="budget-cat-dot" style="background:' + col + '"></div>' +
+      '<div style="flex:1;min-width:0" onclick="editBudget(\'' + b.id + '\')">' +
+      '<div class="budget-item-name">' + esc(b.label) + '</div>' +
+      '<div style="font-size:11px;color:#9a8070">' + esc(b.cat) + '</div></div>' +
+      '<div style="text-align:right">' +
+      '<div class="budget-item-amt">' + fmt(b.amount) + '</div>' +
+      '<span class="badge ' + sbl + '" style="font-size:10px">' + slb + '</span></div>' +
+      '<button onclick="deleteBudget(\'' + b.id + '\')" style="background:none;border:none;font-size:16px;color:#9a8070;cursor:pointer;padding:4px 0 4px 8px">🗑</button>' +
+      '</div>';
+  }
+  html += '</div>';
+  setHTML('budget-list', html);
+}
+
+function editBudget(id) {
+  var b = null;
+  for (var i = 0; i < D.budget.length; i++) if (D.budget[i].id === id) { b = D.budget[i]; break; }
+  if (!b) return;
+  el('budget-edit-id').value = id;
+  el('sh-budget-title').textContent = 'Modifier la dépense';
+  el('bg-label').value = b.label; el('bg-cat').value = b.cat;
+  el('bg-amount').value = b.amount; el('bg-status').value = b.status;
+  el('sh-budget').classList.add('open');
+}
+
+function saveBudget() {
+  var label = el('bg-label').value.trim();
+  if (!label) return;
+  var editId = el('budget-edit-id').value;
+  var obj = { id: editId || uid(), label: label, cat: el('bg-cat').value,
+    amount: el('bg-amount').value, status: el('bg-status').value };
+  if (editId) {
+    for (var i = 0; i < D.budget.length; i++) if (D.budget[i].id === editId) { D.budget[i] = obj; break; }
+  } else { D.budget.push(obj); }
+  closeSheet('sh-budget');
+  save(editId ? '✏️ Dépense modifiée' : '💰 Dépense ajoutée !');
+  renderBudget();
+}
+
+function deleteBudget(id) {
+  if (!confirm('Supprimer cette dépense ?')) return;
+  D.budget = D.budget.filter(function(b) { return b.id !== id; });
+  save('🗑 Dépense supprimée');
+  renderBudget();
+}
+
+// ─── PLANNING ────────────────────────────────────────
+function renderPlanning() {
+  var matin = [], soir = [];
+  for (var i = 0; i < D.planning.length; i++) {
+    if (D.planning[i].period === 'matin') matin.push(D.planning[i]);
+    else soir.push(D.planning[i]);
+  }
+  matin.sort(function(a,b) { return a.time < b.time ? -1 : 1; });
+  soir.sort(function(a,b) { return a.time < b.time ? -1 : 1; });
+  setHTML('tl-matin', buildTimeline(matin));
+  setHTML('tl-soir', buildTimeline(soir));
+}
+
+function buildTimeline(items) {
+  if (!items.length) return '<div style="color:#9a8070;font-size:13px;padding:0 0 16px">Aucun événement.</div>';
+  var html = '';
+  for (var i = 0; i < items.length; i++) {
+    var p = items[i];
+    html += '<div class="timeline-item">' +
+      '<div class="timeline-dot"></div>' +
+      '<div class="tl-time">' + esc(p.time) + (p.note ? ' · ' + esc(p.note) : '') + '</div>' +
+      '<div class="tl-event">' + esc(p.event) + '</div>' +
+      '<button onclick="deletePlanning(\'' + p.id + '\')" style="background:none;border:none;font-size:13px;color:#9a8070;cursor:pointer;margin-top:2px">🗑 Supprimer</button>' +
+      '</div>';
+  }
+  return html;
+}
+
+function savePlanning() {
+  var event = el('pl-event').value.trim();
+  if (!event) return;
+  var editId = el('plan-edit-id').value;
+  var obj = { id: editId || uid(), time: el('pl-time').value,
+    period: el('pl-period').value, event: event, note: el('pl-note').value };
+  if (editId) {
+    for (var i = 0; i < D.planning.length; i++) if (D.planning[i].id === editId) { D.planning[i] = obj; break; }
+  } else { D.planning.push(obj); }
+  closeSheet('sh-planning');
+  save('📅 Moment ajouté !');
+  renderPlanning();
+}
+
+function deletePlanning(id) {
+  D.planning = D.planning.filter(function(p) { return p.id !== id; });
+  save('🗑 Moment supprimé');
+  renderPlanning();
+}
+
+function loadDefaultPlanning() {
+  var items = [
+    {period:'matin', time:'08:00', event:'Préparatifs des mariés', note:'Coiffure & maquillage'},
+    {period:'matin', time:'10:00', event:'Arrivée photographe & vidéaste', note:''},
+    {period:'matin', time:'11:00', event:'Cérémonie civile', note:'Mairie'},
+    {period:'matin', time:'14:00', event:'Cérémonie religieuse', note:'Église'},
+    {period:'matin', time:'15:30', event:'Photos de groupe', note:"Parvis de l'église"},
+    {period:'matin', time:'16:00', event:"Vin d'honneur", note:'Lieu de réception'},
+    {period:'soir', time:'19:30', event:'Entrée dans la salle', note:'Présentation des mariés'},
+    {period:'soir', time:'20:00', event:'Dîner', note:''},
+    {period:'soir', time:'22:00', event:'Pièce montée', note:''},
+    {period:'soir', time:'22:30', event:'Ouverture du bal', note:'1ère danse'},
+    {period:'soir', time:'23:00', event:'Soirée dansante', note:''},
+    {period:'soir', time:'02:00', event:'Fin de soirée', note:''}
+  ];
+  for (var i = 0; i < items.length; i++) {
+    D.planning.push({ id: uid(), period: items[i].period, time: items[i].time,
+      event: items[i].event, note: items[i].note });
+  }
+  save('📅 Planning chargé !');
+  renderPlanning();
+}
+
+// ─── NOTES ───────────────────────────────────────────
+var NOTE_BG = ['#fffdf0','#f0fff4','#f0f4ff','#fff0f6','#f5f0ff'];
+
+function renderNotes() {
+  if (!D.notes.length) {
+    setHTML('notes-list', '<div class="empty"><div class="empty-icon">📝</div>' +
+      '<div class="empty-text">Aucune note</div>' +
+      '<div class="empty-sub">Appuyez sur + pour créer une note</div></div>');
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < D.notes.length; i++) {
+    var n = D.notes[i];
+    var bg = NOTE_BG[i % NOTE_BG.length];
+    var dateStr = new Date(n.created).toLocaleDateString('fr-FR', {day:'numeric', month:'long'});
+    html += '<div class="note-card" style="background:' + bg + '">' +
+      '<div class="note-top"><div style="flex:1">' +
+      '<input class="note-title-input" value="' + esc(n.title) + '" placeholder="Titre…" oninput="updateNote(\'' + n.id + '\',\'title\',this.value)">' +
+      '<div class="note-date">' + dateStr + '</div></div>' +
+      '<button onclick="deleteNote(\'' + n.id + '\')" style="background:none;border:none;font-size:18px;color:#9a8070;cursor:pointer;padding:0 0 0 10px">🗑</button>' +
+      '</div>' +
+      '<textarea class="note-body-input" placeholder="Votre note…" oninput="updateNote(\'' + n.id + '\',\'text\',this.value)">' + esc(n.text) + '</textarea>' +
+      '</div>';
+  }
+  setHTML('notes-list', html);
+}
+
+function addNote() {
+  D.notes.unshift({ id: uid(), title: 'Nouvelle note', text: '', created: Date.now() });
+  save('📝 Note créée !');
+  renderNotes();
+}
+
+function updateNote(id, field, val) {
+  for (var i = 0; i < D.notes.length; i++) {
+    if (D.notes[i].id === id) { D.notes[i][field] = val; break; }
+  }
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(function() { save('📝 Note sauvegardée'); }, 1000);
+}
+
+function deleteNote(id) {
+  if (!confirm('Supprimer cette note ?')) return;
+  D.notes = D.notes.filter(function(n) { return n.id !== id; });
+  save('🗑 Note supprimée');
+  renderNotes();
+}
+
+// ─── EXPORT / IMPORT ─────────────────────────────────
+function exportData() {
+  try {
+    var json = JSON.stringify(D, null, 2);
+    var blob = new Blob([json], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'mariage-backup.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+    showToast('📤 Données exportées !');
+  } catch(e) { showToast('❌ Export impossible sur cet appareil'); }
+}
+
+function importData(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      var parsed = JSON.parse(ev.target.result);
+      if (parsed && parsed.config) {
+        D = parsed;
+        save();
+        renderHome();
+        renderPage(currentTab);
+        showToast('📥 Données importées !');
+      } else { showToast('❌ Fichier invalide'); }
+    } catch(err) { showToast('❌ Fichier invalide'); }
+  };
+  r.readAsText(file);
+  e.target.value = '';
+}
+
+// ─── INSTALL BANNER ──────────────────────────────────
+function initInstallBanner() {
+  try {
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent.toLowerCase());
+    var isStandalone = navigator.standalone === true;
+    var dismissed = false;
+    try { dismissed = !!localStorage.getItem('install_dismissed'); } catch(e) {}
+    if (isIOS && !isStandalone && !dismissed) {
+      setTimeout(function() {
+        var b = el('install-banner');
+        if (b) b.style.display = 'block';
+      }, 2500);
+    }
+    var banner = el('install-banner');
+    if (banner) {
+      banner.addEventListener('click', function() {
+        try { localStorage.setItem('install_dismissed','1'); } catch(e) {}
+        banner.style.display = 'none';
+      });
+    }
+  } catch(e) {}
+}
+
+// ─── INIT ────────────────────────────────────────────
+function init() {
+  try {
+    renderHome();
+    updateFab('home');
+    el('fab').style.display = 'none';
+    initInstallBanner();
+  } catch(e) { console.log('Init error:', e); }
+}
+
+window.onload = function() { init(); };
+</script>
+</body>
+</html>
